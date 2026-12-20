@@ -1,6 +1,6 @@
 "use client";
 import Image from "next/image";
-import { LockKeyhole } from "lucide-react";
+
 import { useEffect, useRef } from "react";
 import {
   SummarizeForm,
@@ -17,18 +17,32 @@ export function MeetingWorkspace() {
     if (c.pending && window.matchMedia("(max-width:850px)").matches)
       output.current?.scrollIntoView({ block: "nearest" });
   }, [c.pending]);
+  useEffect(() => {
+    if (!c.meeting && !c.error) return;
+    const active = document.activeElement;
+    if (active === document.body || active?.closest("main form")) {
+      output.current?.querySelector("h2")?.focus();
+    }
+  }, [c.meeting, c.error]);
   const filled = c.pending || c.meeting;
   return (
     <>
-      <div className="grid min-[851px]:grid-cols-2 min-[851px]:min-h-[clamp(446px,55vh,620px)] border border-[#dddfea] bg-white rounded-2xl sm:rounded-[22px] shadow-[0_10px_34px_#2c275009,0_2px_4px_#2c275005] overflow-hidden">
+      <p className="sr-only" role="status" aria-atomic="true">
+        {c.pending
+          ? "Обрабатываем встречу…"
+          : c.meeting
+            ? "Резюме готово. Задач: " + c.meeting.tasks.length
+            : c.error
+              ? "Ошибка обработки."
+              : ""}
+      </p>
+      <div className="grid min-[851px]:grid-cols-2 border border-[#dddfea] bg-white rounded-2xl sm:rounded-[22px] shadow-[0_10px_34px_#2c275009,0_2px_4px_#2c275005] overflow-hidden">
         <SummarizeForm controller={c} />
         <section
           aria-label="Итоги"
           ref={output}
-          aria-live="polite"
-          aria-atomic="true"
           className={
-            "flex flex-col min-w-0 [overflow-wrap:anywhere] max-[851px]:min-h-[330px] border-t min-[851px]:border-t-0 min-[851px]:border-l bg-[#fafaff] p-4 sm:p-5 min-[851px]:px-[30px] min-[851px]:pt-[25px] min-[851px]:pb-7 " +
+            "flex flex-col min-w-0 [overflow-wrap:anywhere] max-[851px]:min-h-[330px] border-t min-[851px]:border-t-0 min-[851px]:border-l bg-results p-4 sm:p-5 min-[851px]:px-[30px] min-[851px]:pt-[25px] min-[851px]:pb-7 " +
             (!filled && !c.error ? styles.empty : "")
           }
         >
@@ -49,9 +63,21 @@ export function MeetingWorkspace() {
             <div className="m-auto text-center pt-3 pb-7">
               {c.error ? (
                 <>
-                  <h2 className={styles.title}>Не удалось создать резюме</h2>
-                  <p className={styles.note}>{c.error.message}</p>
-                  <Button className="mt-5 h-11 px-5" onClick={() => c.submit()}>
+                  <h2
+                    tabIndex={-1}
+                    aria-describedby="result-error"
+                    className={styles.title}
+                  >
+                    Не удалось создать резюме
+                  </h2>
+                  <p id="result-error" className={styles.note}>
+                    {c.message}
+                  </p>
+                  <Button
+                    disabled={c.blocked}
+                    className="mt-5 h-11 px-5"
+                    onClick={() => c.submit()}
+                  >
                     Повторить
                   </Button>
                 </>
@@ -75,13 +101,6 @@ export function MeetingWorkspace() {
             </div>
           )}
         </section>
-      </div>
-      <div className="flex flex-wrap gap-4 justify-between items-center mt-5 text-muted-foreground text-[13px]">
-        <p className="flex items-start gap-2">
-          <LockKeyhole className="size-[17px] shrink-0" />
-          При отправке текст передаётся DeepSeek через BotHub. Удалите
-          конфиденциальные данные перед обработкой.
-        </p>
       </div>
     </>
   );

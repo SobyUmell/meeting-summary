@@ -1,4 +1,4 @@
-import { AlignLeft, ClipboardList, Sparkles } from "lucide-react";
+import { AlignLeft, ClipboardList, Sparkles, LockKeyhole } from "lucide-react";
 import { MAX_TRANSCRIPT_LENGTH } from "../contract";
 import type { SummaryController } from "../model/use-summarize-meeting";
 import { Button } from "@/shared/ui/button";
@@ -11,10 +11,17 @@ export function SummarizeForm({
 }) {
   return (
     <form
-      className="flex flex-col min-w-0 p-4 sm:p-5 min-[851px]:px-[30px] min-[851px]:pt-[25px] min-[851px]:pb-7"
+      method="post"
+      className="flex flex-col min-w-0 self-start min-[851px]:min-h-[clamp(470px,55vh,620px)] p-4 sm:p-5 min-[851px]:px-[30px] min-[851px]:pt-[25px] min-[851px]:pb-7"
       onSubmit={c.submit}
       noValidate
     >
+      <noscript>
+        <p>
+          Для безопасной отправки текста включите JavaScript и перезагрузите
+          страницу.
+        </p>
+      </noscript>
       <div className="flex items-center justify-between min-h-[38px] flex-wrap">
         <h2>
           <label
@@ -27,7 +34,7 @@ export function SummarizeForm({
         </h2>
         <Button
           type="button"
-          disabled={c.pending}
+          disabled={!c.ready || c.pending}
           variant="ghost"
           className="text-primary -mr-2 max-sm:text-[13px] max-sm:px-1"
           onClick={c.insert}
@@ -41,9 +48,10 @@ export function SummarizeForm({
         {...c.field}
         placeholder="Вставьте сюда текст разговора…"
         aria-invalid={Boolean(c.validation)}
-        aria-describedby="validation count"
+        disabled={!c.ready}
+        aria-describedby="validation privacy count"
         readOnly={c.pending}
-        className="mt-3 sm:mt-[18px] flex-1 min-h-[225px] resize-none rounded-[13px] shadow-none bg-[#fcfcfe] p-3 sm:p-[17px] text-base leading-[1.72] aria-invalid:border-destructive placeholder:text-[#76798c]"
+        className="mt-3 sm:mt-[18px] flex-1 min-h-[225px] resize-none rounded-[13px] shadow-none bg-paper p-3 sm:p-[17px] text-base leading-[1.72] aria-invalid:border-destructive placeholder:text-muted-foreground"
       />
       <p
         id="validation"
@@ -52,7 +60,15 @@ export function SummarizeForm({
       >
         {c.validation}
       </p>
-      <div className="mt-[19px] flex justify-between items-center flex-wrap gap-2">
+      <p
+        className="mt-3 flex items-start gap-2 text-[13px] leading-5 text-muted-foreground"
+        id="privacy"
+      >
+        <LockKeyhole aria-hidden className="mt-0.5 size-4 shrink-0" />
+        Текст получит DeepSeek через BotHub. Удалите конфиденциальные данные до
+        отправки.
+      </p>
+      <div className="mt-4 flex justify-between items-center flex-wrap gap-2">
         <span
           id="count"
           className="text-xs sm:text-[13px] tabular-nums text-muted-foreground"
@@ -62,8 +78,8 @@ export function SummarizeForm({
         </span>
         <Button
           type="submit"
-          disabled={c.pending}
-          className="h-12 px-4 sm:px-[22px] rounded-[11px] sm:text-[15px] shadow-sm hover:bg-[#5135c9]"
+          disabled={!c.ready || c.pending || c.blocked}
+          className="h-12 px-4 sm:px-[22px] rounded-[11px] sm:text-[15px] shadow-sm hover:bg-primary-hover"
         >
           <Sparkles />
           {c.pending ? "Обработка…" : "Создать резюме"}

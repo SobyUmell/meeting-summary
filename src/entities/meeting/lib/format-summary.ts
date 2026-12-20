@@ -1,4 +1,5 @@
 import type { MeetingSummary } from "../contract";
+export const noOpenTasks = "По итогам встречи нет открытых задач.";
 export function formatSummary({ summary, tasks }: MeetingSummary) {
   const list = tasks
     .map(
@@ -6,10 +7,5 @@ export function formatSummary({ summary, tasks }: MeetingSummary) {
         "- " + [title, assignee, deadline].filter(Boolean).join(" — "),
     )
     .join("\n");
-  return (
-    "Резюме встречи\n" +
-    summary +
-    "\n\nЗадачи\n" +
-    (list || "На встрече задач не обсуждали.")
-  );
+  return "Резюме встречи\n" + summary + "\n\nЗадачи\n" + (list || noOpenTasks);
 }

@@ -18,6 +18,16 @@
   --color-destructive: #b02835;
   --color-border: #e4e5ef;
   --color-input: #dfe0ea;
+  --color-paper: #fcfcfe;
+  --color-primary-hover: #5135c9;
+  --color-results: #fafaff;
+  --color-avatar-violet: #e5defe;
+  --color-avatar-violet-ink: #5843a5;
+  --color-avatar-mint: #d6f1e8;
+  --color-avatar-mint-ink: #236459;
+  --color-avatar-peach: #ffe5cf;
+  --color-avatar-peach-ink: #8f4b24;
+  --color-task-meta: #55566a;
   --color-ring: #836bee;
 }
 @layer base {
@@ -27,7 +37,7 @@
   body {
     @apply min-h-dvh bg-background text-foreground antialiased;
   }
-  :is(button, select):focus-visible {
+  :is(button, select, h2[tabindex]):focus-visible {
     outline: 3px solid var(--color-ring);
     outline-offset: 2px;
   }
@@ -41,5 +51,12 @@
   *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+@media (max-width: 850px), (pointer: coarse) {
+  button[data-slot="button"] {
+    min-height: 44px;
+    min-width: 44px;
   }
 }

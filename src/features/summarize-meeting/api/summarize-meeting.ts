@@ -2,6 +2,14 @@ import { meetingSchema } from "@/entities/meeting/contract";
 import { apiErrorSchema } from "@/shared/api/error-schema";
 import type { MeetingInput } from "../contract";
 
+export class QuotaError extends Error {
+  readonly retryAt: number;
+  constructor(seconds: number) {
+    super("Лимит запросов исчерпан.");
+    this.retryAt = Date.now() + seconds * 1000;
+  }
+}
+
 export async function summarizeMeeting(
   input: MeetingInput,
   signal: AbortSignal,
@@ -28,11 +36,8 @@ export async function summarizeMeeting(
     throw new Error("Обработка отменена. Текст остался в поле.");
   if (!response.ok) {
     const wait = Number(response.headers.get("Retry-After"));
-    if (response.status === 429 && wait > 0)
-      throw new Error(
-        "Лимит запросов исчерпан. Повторите через " +
-          (wait >= 120 ? Math.ceil(wait / 60) + " мин." : wait + " с."),
-      );
+    if (response.status === 429 && Number.isSafeInteger(wait) && wait > 0)
+      throw new QuotaError(wait);
     const error = apiErrorSchema.safeParse(body);
     throw new Error(
       error.success

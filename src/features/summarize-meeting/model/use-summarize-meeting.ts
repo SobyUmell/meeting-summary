@@ -1,10 +1,11 @@
 "use client";
+import { useRetryDelay, formatWait } from "./retry";
 import { useRef, useEffect, type FormEvent } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { meetingInputSchema, type MeetingInput } from "../contract";
-import { summarizeMeeting } from "../api/summarize-meeting";
+import { QuotaError, summarizeMeeting } from "../api/summarize-meeting";
 const example =
   "Ира: Давайте выпустим первую версию в пятницу. Успеваем?\n\nАня: Да, я подготовлю макет главной страницы.\n\nБорис: Тогда я проверю форму регистрации и напишу, если будут ошибки.\n\nИра: Договорились. А я до четверга соберу обратную связь от тестировщиков.";
 export function useSummarizeMeeting() {
@@ -15,6 +16,7 @@ export function useSummarizeMeeting() {
   const transcript = useWatch({ control: form.control, name: "transcript" });
   const controller = useRef<AbortController | null>(null);
   useEffect(() => () => controller.current?.abort(), []);
+  const delay = useRetryDelay();
   const mutation = useMutation({
     mutationFn: ({
       input,
@@ -23,6 +25,9 @@ export function useSummarizeMeeting() {
       input: MeetingInput;
       signal: AbortSignal;
     }) => summarizeMeeting(input, signal),
+    onError(error) {
+      if (error instanceof QuotaError) delay.start(error);
+    },
     retry: false,
     networkMode: "always",
   });
@@ -34,12 +39,12 @@ export function useSummarizeMeeting() {
     )
       return;
     form.reset({ transcript: example });
-    mutation.reset();
+    if (!delay.remaining) mutation.reset();
     form.setFocus("transcript");
   }
   async function submit(event?: FormEvent<HTMLFormElement>) {
     event?.preventDefault();
-    if (controller.current) return;
+    if (controller.current || delay.remaining > 0) return;
     const active = new AbortController();
     controller.current = active;
     try {
@@ -53,9 +58,10 @@ export function useSummarizeMeeting() {
     }
   }
   return {
+    ready: form.formState.isReady,
     field: form.register("transcript", {
       onChange: () => {
-        if (!mutation.isIdle) mutation.reset();
+        if (!mutation.isIdle && !delay.remaining) mutation.reset();
       },
     }),
     length: transcript.length,
@@ -65,7 +71,16 @@ export function useSummarizeMeeting() {
     submit,
     pending: mutation.isPending,
     meeting: mutation.data,
+    blocked: delay.remaining > 0,
     error: mutation.error,
+    message:
+      mutation.error instanceof QuotaError
+        ? delay.remaining
+          ? "Лимит запросов исчерпан. Повторите через " +
+            formatWait(delay.remaining) +
+            "."
+          : "Теперь можно повторить запрос."
+        : mutation.error?.message,
   };
 }
 export type SummaryController = ReturnType<typeof useSummarizeMeeting>;
