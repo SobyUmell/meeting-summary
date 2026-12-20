@@ -1,0 +1,18 @@
+.empty {
+  background:
+    radial-gradient(ellipse, #f8f8ff 26%, transparent 78%),
+    radial-gradient(#dcdbf0 0.85px, transparent 1px) 0 0/17px 17px,
+    #f8f8ff;
+}
+.title {
+  margin: 10px 0 7px;
+  font-size: 21px;
+  font-weight: 640;
+  letter-spacing: -0.032em;
+}
+.note {
+  color: var(--color-muted-foreground);
+  font-size: 15px;
+  max-width: 290px;
+  margin: auto;
+}

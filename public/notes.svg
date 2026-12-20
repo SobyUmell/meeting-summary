@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 162" aria-hidden="true">
+<defs><linearGradient id="l" x2=".8" y2="1"><stop stop-color="#dfd6ff"/><stop offset="1" stop-color="#9d87f4"/></linearGradient><filter id="sh" x="-60%" y="-50%" width="220%" height="220%"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#3b2097" flood-opacity=".14"/></filter></defs>
+<path d="M33 59C-5 122 95 121 195 74S187 12 117 45" stroke="#ad9be7" fill="none" stroke-dasharray="4 5"/>
+<g filter="url(#sh)"><rect x="69" y="26" width="90" height="117" rx="11" fill="url(#l)" transform="rotate(-16 114 84)"/>
+<g transform="rotate(10 125 82)"><rect x="86" y="17" width="92" height="120" rx="10" fill="white" stroke="#dbd6fa"/>
+<rect x="100" y="35" width="45" height="7" rx="3" fill="#7355df"/><path d="M102 54h57m-57 11h44" fill="none" stroke="#cdc8ee" stroke-linecap="round" stroke-width="5"/>
+<path d="M118 87h39m-39 19h27" stroke="#c1b9ed" stroke-width="5" stroke-linecap="round"/>
+<path d="m100 86 4 4 6-8m-10 23 4 4 6-8" stroke="#7859de" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+<g transform="rotate(-10 68 92)"><path d="M47 64h36q13 0 13 13v19q0 12-13 12H64l-16 11 2-11Q35 108 35 96V77q0-13 12-13" fill="#6347dc"/><path d="M49 85v3m8-11v18m8-23v28m8-20v12m8-9v5" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></g></g>
+<path fill="#9277ef" d="M184 11Q185 31 204 32Q185 33 184 53Q182 33 164 32Q182 31 184 11M204 49Q205 57 213 58Q205 59 204 68Q203 59 195 58Q203 57 204 49M43 20Q44 32 55 33Q44 34 43 46Q42 34 31 33Q42 32 43 20"/>
+</svg>

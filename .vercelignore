@@ -1,0 +1,5 @@
+.env*
+*.log
+playwright-report/
+test-results/
+coverage/
